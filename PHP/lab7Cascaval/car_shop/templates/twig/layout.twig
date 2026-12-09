@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title }} — AutoCatalog</title>
+    <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="container nav">
+        <a class="logo" href="index.php?template={{ template }}">AutoCatalog</a>
+        <nav class="nav-links">
+            <a href="index.php?template={{ template }}">Каталог</a>
+            <a href="create.php?template={{ template }}">Добавить авто</a>
+            <a href="cart.php?template={{ template }}">Корзина</a>
+            <span class="template-switch">Шаблон:
+                <a href="index.php?template=native">Native</a> · <a href="index.php?template=twig">Twig</a>
+            </span>
+        </nav>
+    </div>
+</header>
+<main class="container">
+    {% if flash %}
+        <div class="flash {{ flash[1] }}">{{ flash[0] }}</div>
+    {% endif %}
+    {% block content %}{% endblock %}
+</main>
+<footer><div class="container">Каталог автомобилей · PHP + PDO</div></footer>
+</body>
+</html>

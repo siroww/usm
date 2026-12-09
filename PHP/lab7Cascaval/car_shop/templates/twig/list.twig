@@ -1,0 +1,67 @@
+{% extends "layout.twig" %}
+
+{% block content %}
+<div class="toolbar">
+    <div>
+        <h1>Каталог автомобилей</h1>
+        <p class="muted">Найдено: {{ cars|length }}</p>
+    </div>
+    <form class="search-form" method="get" action="index.php">
+        <input type="hidden" name="template" value="{{ template }}">
+        <input type="search" name="q" value="{{ query }}" placeholder="Модель, бренд, год или описание">
+        <button type="submit">Найти</button>
+    </form>
+</div>
+{% if cars is empty %}
+    <div class="empty">
+        <p>Пока нет автомобилей по вашему запросу.</p>
+        <a class="btn" href="create.php?template={{ template }}">Добавить автомобиль</a>
+    </div>
+{% else %}
+    <section class="grid" aria-label="Список автомобилей">
+        {% for car in cars %}
+            <article class="card">
+                {% if car.image_url %}
+                    <img class="car-image" src="{{ car.image_url }}" alt="{{ car.brand_name }} {{ car.model }}">
+                {% else %}
+                    <div class="image-placeholder" aria-hidden="true">AUTO</div>
+                {% endif %}
+                <div class="card-body">
+                    <h2>{{ car.brand_name }} {{ car.model }}</h2>
+                    <div class="car-meta">
+                        <span>{{ car.year }}</span>
+                        <span class="price">{{ car.price|number_format(2, '.', ' ') }} $</span>
+                    </div>
+                    {% if car.description %}
+                        <p class="description">{{ car.description }}</p>
+                    {% endif %}
+                    <div class="actions">
+                        <form method="post" action="src/handler.php">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <input type="hidden" name="template" value="{{ template }}">
+                            <input type="hidden" name="action" value="like">
+                            <input type="hidden" name="car_id" value="{{ car.id }}">
+                            <button class="btn secondary" type="submit">{{ likes[car.id] is defined ? '♥ В избранном' : '♡ Нравится' }}</button>
+                        </form>
+                        <form method="post" action="src/handler.php">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <input type="hidden" name="template" value="{{ template }}">
+                            <input type="hidden" name="action" value="cart_add">
+                            <input type="hidden" name="car_id" value="{{ car.id }}">
+                            <button type="submit">В корзину{{ cart[car.id] is defined ? ' (' ~ cart[car.id] ~ ')' : '' }}</button>
+                        </form>
+                        <a class="btn secondary" href="edit.php?id={{ car.id }}&amp;template={{ template }}">Редактировать</a>
+                        <form method="post" action="src/handler.php" onsubmit="return confirm('Удалить автомобиль?')">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <input type="hidden" name="template" value="{{ template }}">
+                            <input type="hidden" name="action" value="delete">
+                            <input type="hidden" name="car_id" value="{{ car.id }}">
+                            <button class="btn danger" type="submit">Удалить</button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+        {% endfor %}
+    </section>
+{% endif %}
+{% endblock %}

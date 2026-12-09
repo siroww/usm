@@ -1,0 +1,13 @@
+{
+    "name": "lab7/cars-catalog",
+    "description": "Автокаталог на PHP, PDO и Twig",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.1",
+        "twig/twig": "^3.0"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

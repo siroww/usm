@@ -1,0 +1,30 @@
+{% extends "layout.twig" %}
+
+{% block content %}
+<h1>Корзина</h1>
+{% if cars is empty %}
+    <div class="empty">Корзина пуста. <a href="index.php?template={{ template }}">Перейти в каталог</a></div>
+{% else %}
+    <div class="cart-list">
+        {% for car in cars %}
+            <article class="cart-row">
+                <div>
+                    <strong>{{ car.brand_name }} {{ car.model }}</strong>
+                    <div class="muted">{{ car.year }} · {{ car.quantity }} шт. · {{ car.price|number_format(2, '.', ' ') }} $ за авто</div>
+                </div>
+                <div class="actions">
+                    <strong>{{ (car.price * car.quantity)|number_format(2, '.', ' ') }} $</strong>
+                    <form method="post" action="src/handler.php">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <input type="hidden" name="template" value="{{ template }}">
+                        <input type="hidden" name="action" value="cart_remove">
+                        <input type="hidden" name="car_id" value="{{ car.id }}">
+                        <button class="btn danger" type="submit">Убрать</button>
+                    </form>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+    <p class="cart-total">Итого: {{ total|number_format(2, '.', ' ') }} $</p>
+{% endif %}
+{% endblock %}

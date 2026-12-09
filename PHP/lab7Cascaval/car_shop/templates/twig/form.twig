@@ -1,0 +1,50 @@
+{% extends "layout.twig" %}
+
+{% block content %}
+<h1>{{ heading }}</h1>
+<form class="form-card" method="post" action="src/handler.php">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="template" value="{{ template }}">
+    <input type="hidden" name="action" value="{{ action }}">
+    {% if car_id is not null %}<input type="hidden" name="car_id" value="{{ car_id }}">{% endif %}
+    <div class="field">
+        <label for="brand_id">Марка</label>
+        <select id="brand_id" name="brand_id" required>
+            <option value="">Выберите марку</option>
+            {% for brand in brands %}
+                <option value="{{ brand.id }}" {{ form_data.brand_id == brand.id ? 'selected' : '' }}>{{ brand.name }}</option>
+            {% endfor %}
+        </select>
+        {% if errors.brand_id is defined %}<small class="error">{{ errors.brand_id }}</small>{% endif %}
+    </div>
+    <div class="field">
+        <label for="model">Модель</label>
+        <input id="model" name="model" maxlength="120" required value="{{ form_data.model }}">
+        {% if errors.model is defined %}<small class="error">{{ errors.model }}</small>{% endif %}
+    </div>
+    <div class="field">
+        <label for="year">Год выпуска</label>
+        <input id="year" type="number" name="year" min="1886" max="{{ "now"|date("Y") + 1 }}" required value="{{ form_data.year }}">
+        {% if errors.year is defined %}<small class="error">{{ errors.year }}</small>{% endif %}
+    </div>
+    <div class="field">
+        <label for="price">Цена, $</label>
+        <input id="price" type="number" name="price" min="0.01" max="9999999999" step="0.01" required value="{{ form_data.price }}">
+        {% if errors.price is defined %}<small class="error">{{ errors.price }}</small>{% endif %}
+    </div>
+    <div class="field">
+        <label for="image_url">Ссылка на изображение (необязательно)</label>
+        <input id="image_url" type="url" name="image_url" maxlength="2048" value="{{ form_data.image_url }}">
+        {% if errors.image_url is defined %}<small class="error">{{ errors.image_url }}</small>{% endif %}
+    </div>
+    <div class="field">
+        <label for="description">Описание</label>
+        <textarea id="description" name="description" maxlength="5000">{{ form_data.description }}</textarea>
+        {% if errors.description is defined %}<small class="error">{{ errors.description }}</small>{% endif %}
+    </div>
+    <div class="actions">
+        <button type="submit">{{ action == 'create' ? 'Добавить автомобиль' : 'Сохранить изменения' }}</button>
+        <a class="btn secondary" href="index.php?template={{ template }}">Отмена</a>
+    </div>
+</form>
+{% endblock %}
